@@ -2,18 +2,21 @@
 
 Run these checks after loading the folder through the browser's extension developer mode.
 
-## Core behaviour
-- [ ] In a normal text input, type `:` and confirm suggestions open.
-- [ ] Continue with `:sob` and confirm the list filters to crying-related emoji.
+## Quick suggestions and full picker
+- [ ] In a normal text input, type `:` and confirm quick suggestions open.
+- [ ] Press **Tab** immediately after `:` and confirm the full emoji picker opens.
+- [ ] Confirm the picker shows the complete emoji catalogue, not only the quick suggestions.
+- [ ] Search for `trombone` and confirm 🎺 is suggested.
+- [ ] Search for `red heart` and confirm ❤️ is suggested.
+- [ ] Switch between categories and confirm the grid updates.
+- [ ] Use Arrow Up, Arrow Down, Arrow Left and Arrow Right to move through the grid.
+- [ ] Press Enter or click an emoji and confirm it is inserted at the original caret.
+- [ ] Press Escape and confirm the picker closes without inserting anything.
+
+## Shortcode conversion
 - [ ] Type `:sob:` and confirm it becomes 😭 when automatic conversion is enabled.
 - [ ] Type `:cry:` and confirm it becomes 😢.
 - [ ] Type `:fire:` and confirm it becomes 🔥.
-- [ ] Type `:red heart:` and confirm the red heart is suggested.
-- [ ] Type `:smile:` and confirm smile emojis are suggested.
-- [ ] Search for `:trombone:` and confirm 🎺 is suggested.
-- [ ] Search for `:skin tone 2:` and confirm skin-tone entries are available.
-- [ ] Use Arrow Up / Arrow Down and Enter to choose an item.
-- [ ] Click a suggestion and confirm the shortcode is replaced at the caret.
 - [ ] Type text before and after the shortcode and confirm it is preserved.
 
 ## Editors and websites
@@ -24,9 +27,8 @@ Run these checks after loading the folder through the browser's extension develo
 - [ ] Test a field inside an iframe, where the website permits extension injection.
 
 ## Settings and edge cases
-- [ ] Disable suggestions in the popup and confirm the panel no longer appears.
+- [ ] Disable suggestions in the popup and confirm the picker no longer opens.
 - [ ] Re-enable suggestions, then disable automatic conversion and confirm shortcodes are left unchanged.
-- [ ] Confirm Escape closes the panel without inserting an emoji.
 - [ ] Confirm password, number, date and file inputs are ignored.
 - [ ] Confirm the extension remains local and makes no network requests.
 
