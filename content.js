@@ -503,6 +503,7 @@
     selectedIndex = 0;
     panel.classList.add("picker", "visible");
     panelOpen = true;
+    pickerColumns = window.innerWidth <= 420 ? 7 : 8;
     pickerSearch.value = "";
     results = rankResults("", { all: true, category: pickerCategory });
     renderCategories();
@@ -623,6 +624,11 @@
     if (panelOpen && currentContext) placePanel(currentContext);
   }, true);
   window.addEventListener("resize", () => {
+    const columns = window.innerWidth <= 420 ? 7 : 8;
+    if (pickerColumns !== columns) {
+      pickerColumns = columns;
+      if (pickerMode) renderPicker();
+    }
     if (panelOpen && currentContext) placePanel(currentContext);
   });
 
