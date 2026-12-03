@@ -1,56 +1,59 @@
 # GafiEmoji
 
-**Emojis à distância de dois pontos.** O GafiEmoji é uma extensão para Chrome e Edge que sugere emojis enquanto escreves códigos como `:sob:` e os converte diretamente no campo de texto.
+**Emojis at your fingertips.** GafiEmoji is a Chrome and Edge extension that suggests emojis as you type shortcodes such as `:sob:` and inserts them directly into text fields.
 
-## Funcionalidades
+## Features
 
-- Sugestões instantâneas ao escrever `:` e começar um shortcode.
-- Conversão automática de códigos reconhecidos, por exemplo `:sob:` → 😭.
-- Catálogo com 1.919 emojis Unicode, incluindo sequências e modificadores de tom de pele.
-- Mais de 15.000 palavras-chave e aliases em inglês, com sinónimos portugueses para emojis comuns.
-- Pesquisa sem acentos e com nomes compostos: `:coracao:`, `:red heart:` ou `:heart_eyes:`.
-- Navegação pelas sugestões com as setas, Enter ou clique.
-- Funciona em campos de texto, áreas de texto e na maioria dos editores `contenteditable`.
-- Atalhos e preferências configuráveis no popup.
-- Processamento local: o texto escrito nunca é enviado para um servidor.
+- Instant emoji suggestions when you type `: ` followed by a search term.
+- Automatic conversion of recognized shortcodes, for example `:sob:` → 😭.
+- 1,919 Unicode emoji entries, including sequences and skin-tone modifiers.
+- English-only names, shortcodes and search keywords.
+- More than 16,523 searchable aliases across the catalogue.
+- Search by emoji name, shortcode or related keyword.
+- Multi-word searches such as `:red heart:`.
+- Accent-free English search normalization.
+- Navigate suggestions with the arrow keys and select with Enter or a click.
+- Works in standard text inputs, textareas and many contenteditable editors.
+- Local processing: text is never sent to an external server.
 
-## Instalação (modo de programador)
+## Installation (developer mode)
 
-1. Descarrega este repositório ou escolhe **Code → Download ZIP** no GitHub.
-2. Extrai o ZIP para uma pasta.
-3. Abre `chrome://extensions` no Chrome ou `edge://extensions` no Edge.
-4. Ativa **Modo de programador**.
-5. Escolhe **Carregar sem compactação** e seleciona a pasta do GafiEmoji.
-6. Abre uma página normal e experimenta escrever `:sob:` ou `:heart:`.
+1. Download this repository using **Code → Download ZIP**.
+2. Extract the ZIP file.
+3. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
+4. Enable **Developer mode**.
+5. Select **Load unpacked** and choose the extracted GafiEmoji folder.
+6. Open a regular webpage and try `:sob:`, `:heart:` or `:red heart:`.
 
-## Utilização
+## Usage
 
-- Escreve `:` num campo de texto para abrir as sugestões.
-- Continua a escrever para filtrar, por exemplo `:smi`.
-- Usa **↑ / ↓** para percorrer os resultados e **Enter** para inserir.
-- Também podes clicar numa sugestão.
-- Com a conversão automática ativa, um shortcode reconhecido é convertido assim que fechas o código, por exemplo ao escreveres o último `:` de `:sob:`.
+- Type `:` followed by a search term in a text field.
+- Continue typing to filter the suggestions, for example `:smil`.
+- Use **↑ / ↓** to navigate the results.
+- Press **Enter** or click a suggestion to insert it.
+- Press **Esc** to close the suggestions.
+- With automatic conversion enabled, a recognized shortcode is replaced as soon as you type its closing colon, for example `:sob:`.
 
-O popup da extensão permite ativar/desativar as sugestões e a conversão automática.
+The extension popup lets you enable or disable suggestions and automatic conversion.
 
-## Compatibilidade e limites
+## Compatibility and limitations
 
-O GafiEmoji é injectado em páginas HTTP e HTTPS e funciona nos campos de texto HTML mais comuns, incluindo muitos editores ricos. A compatibilidade depende de cada site: editores com estruturas muito personalizadas, Shadow DOM fechado ou teclados próprios podem limitar a deteção ou a inserção.
+GafiEmoji is injected into HTTP and HTTPS pages and supports common HTML text fields, textareas and many rich-text editors. Compatibility depends on each website: highly customized editors, closed Shadow DOM components and custom input systems may limit detection or insertion.
 
-Como qualquer extensão de navegador, não funciona em páginas internas protegidas do browser (por exemplo `chrome://`), na Chrome Web Store, nem em aplicações nativas fora do navegador. A extensão não consegue escrever em todas as aplicações do computador.
+Like other browser extensions, GafiEmoji cannot run on protected browser pages such as `chrome://` pages, the Chrome Web Store, or native desktop applications.
 
-## Catálogo de emojis e atribuição
+## Emoji catalogue and attribution
 
-O catálogo combina palavras-chave do [emojilib](https://github.com/muan/emojilib) e nomes/shortcodes do [iamcal/emoji-data](https://github.com/iamcal/emoji-data). Ambos são distribuídos sob licença MIT; os avisos e textos integrais das licenças estão em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). O GafiEmoji acrescenta sinónimos em português e mantém o processamento local.
+The bundled English keyword catalogue combines data from [emojilib](https://github.com/muan/emojilib) and [iamcal/emoji-data](https://github.com/iamcal/emoji-data). Both projects are distributed under the MIT License. Their license texts and notices are included in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## Privacidade
+## Privacy
 
-Não existem pedidos de rede, analytics ou recolha de conteúdo. A lista de emojis está incluída na extensão e as preferências ficam guardadas localmente através de `chrome.storage.local`.
+The extension does not make network requests, use analytics or collect typed content. The emoji catalogue is bundled with the extension and preferences are stored locally using `chrome.storage.local`.
 
-## Desenvolvimento
+## Development
 
-Não é necessário Node.js, npm ou um processo de compilação. O projeto usa Manifest V3 e JavaScript simples.
+No Node.js, npm or build process is required. The project uses Manifest V3 and plain JavaScript.
 
-## Licença
+## License
 
-MIT. Consulta [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
