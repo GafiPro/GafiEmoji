@@ -6,7 +6,7 @@
   const entries = [
     ["😀", "Sorriso", "grinning smile happy face"],
     ["😃", "Sorriso aberto", "smiley happy grin"],
-    ["😄", "Sorriso com olhos felizes", "smile happy eyes"],
+    ["😄", "Sorriso com olhos felizes", "smile happy smiling_eyes"],
     ["😁", "Sorriso radiante", "grin beaming"],
     ["😆", "A rir", "laugh satisfied"],
     ["😅", "Riso nervoso", "sweat_smile nervous"],
