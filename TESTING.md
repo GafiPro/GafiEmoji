@@ -8,6 +8,9 @@ Run these checks after loading the folder through the browser's extension develo
 - [ ] Confirm the picker shows the complete emoji catalogue, not only the quick suggestions.
 - [ ] Search for `trombone` and confirm 🎺 is suggested.
 - [ ] Search for `red heart` and confirm ❤️ is suggested.
+- [ ] Click the picker search field and type; confirm text stays in the picker instead of the host webpage.
+- [ ] After opening the picker with `:` then Tab, type immediately and confirm the search field receives the keys.
+- [ ] Press Tab while the picker is open and confirm focus stays in the search field.
 - [ ] Switch between categories and confirm the grid updates.
 - [ ] Use Arrow Up, Arrow Down, Arrow Left and Arrow Right to move through the grid.
 - [ ] Press Enter or click an emoji and confirm it is inserted at the original caret.
