@@ -7,6 +7,8 @@
 - Type `:` and press **Tab** to open the full emoji picker, similar to the WhatsApp emoji selector.
 - Browse all 1,919 Unicode emoji entries in a scrollable grid.
 - Search the full catalogue by English name, shortcode or related keyword.
+- Recently used matching emojis move to the top of search results; the most recently inserted match appears first.
+- Recent emoji usage is saved locally and remains available after reloading the page.
 - Browse by category: Smileys, People, Animals, Food & Drink, Activities, Travel, Objects, Symbols, Flags and Skin tones.
 - Automatic conversion of recognized shortcodes, for example `:sob:` → 😭.
 - More than 16,500 searchable English aliases across the catalogue.
