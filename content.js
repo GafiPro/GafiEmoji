@@ -45,7 +45,7 @@
   function normalizeAlias(value) {
     return String(value || "")
       .normalize("NFD")
-      .replace(/\\p{M}/gu, "")
+      .replace(/\p{M}/gu, "")
       .toLowerCase()
       .trim()
       .replace(/[\\s-]+/g, "_")
@@ -91,7 +91,7 @@
       }
       if (caret == null) return null;
       const before = editor.value.slice(0, caret);
-      const complete = /:([\\p{L}\\p{N}_+ -]{1,48}):$/u.exec(before);
+      const complete = /:([\p{L}\p{N}_+ -]{1,48}):$/u.exec(before);
 
       if (complete) {
         const alias = normalizeAlias(complete[1]);
@@ -108,7 +108,7 @@
         }
       }
 
-      const token = /:([\\p{L}\\p{N}_+ -]{0,48})$/u.exec(before);
+      const token = /:([\p{L}\p{N}_+ -]{0,48})$/u.exec(before);
       if (!token) return null;
       return {
         editor,
@@ -122,9 +122,9 @@
     const caret = findTextCaret(editor);
     if (!caret) return null;
     const before = caret.node.textContent.slice(0, caret.offset);
-    const complete = /:([\\p{L}\\p{N}_+ -]{1,48}):$/u.exec(before);
+    const complete = /:([\p{L}\p{N}_+ -]{1,48}):$/u.exec(before);
     if (complete) {
-      const alias = complete[1].toLowerCase();
+      const alias = normalizeAlias(complete[1]);
       const match = DATA.find((entry) => entry.aliases.includes(alias));
       if (settings.autoConvert && match) {
         return {
@@ -138,7 +138,7 @@
       }
     }
 
-    const token = /:([\\p{L}\\p{N}_+ -]{0,48})$/u.exec(before);
+    const token = /:([\p{L}\p{N}_+ -]{0,48})$/u.exec(before);
     if (!token) return null;
     return {
       editor,
@@ -146,7 +146,7 @@
       node: caret.node,
       start: caret.offset - token[0].length,
       end: caret.offset,
-      query: token[1].toLowerCase()
+      query: normalizeAlias(token[1])
     };
   }
 
