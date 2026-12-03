@@ -81,6 +81,12 @@
     return null;
   }
 
+  function findEmojiForAlias(value) {
+    const alias = normalizeAlias(value);
+    return DATA.find((entry) => entry.aliases[0] === alias) ||
+      DATA.find((entry) => entry.aliases.includes(alias)) || null;
+  }
+
   function getContext(editor) {
     if (isPlainField(editor)) {
       let caret;
@@ -95,7 +101,7 @@
 
       if (complete) {
         const alias = normalizeAlias(complete[1]);
-        const match = DATA.find((entry) => entry.aliases.includes(alias));
+        const match = findEmojiForAlias(alias);
         if (settings.autoConvert && match) {
           return {
             editor,
