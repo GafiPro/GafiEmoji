@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "GafiEmoji",
   "short_name": "GafiEmoji",
-  "version": "1.2.0",
-  "description": "Find and convert 1,900+ emojis using English names, shortcodes and keywords.",
+  "version": "1.3.0",
+  "description": "Browse all 1,900+ emojis in a searchable picker or convert English shortcodes as you type.",
   "permissions": [
     "storage"
   ],
