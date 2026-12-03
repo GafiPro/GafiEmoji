@@ -15,6 +15,7 @@
   let pickerQuery = "";
   let pickerCategory = "All";
   let pickerColumns = 8;
+  let recentEmojis = [];
 
   const inputTypes = new Set(["text", "search", "url", "tel"]);
   const isInput = (node) => node instanceof HTMLInputElement;
@@ -89,6 +90,27 @@
     const alias = normalizeAlias(value);
     return DATA.find((entry) => entry.aliases[0] === alias) ||
       DATA.find((entry) => entry.aliases.includes(alias)) || null;
+  }
+
+  function rememberEmoji(emoji) {
+    if (!emoji) return;
+    recentEmojis = [emoji, ...recentEmojis.filter((item) => item !== emoji)].slice(0, 100);
+    if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+      chrome.storage.local.set({ recentEmojis }).catch(() => {});
+    }
+  }
+
+  function prioritizeRecentlyUsed(entries) {
+    if (!recentEmojis.length || entries.length < 2) return entries;
+    const recentOrder = new Map(recentEmojis.map((emoji, index) => [emoji, index]));
+    return entries
+      .map((entry, originalIndex) => ({
+        entry,
+        originalIndex,
+        recentIndex: recentOrder.has(entry.emoji) ? recentOrder.get(entry.emoji) : Infinity
+      }))
+      .sort((a, b) => a.recentIndex - b.recentIndex || a.originalIndex - b.originalIndex)
+      .map((item) => item.entry);
   }
 
   function getContext(editor) {
@@ -249,7 +271,7 @@
     }).filter((item) => item.score < 99)
       .sort((a, b) => a.score - b.score);
 
-    const matches = ranked.map((item) => item.entry);
+    const matches = prioritizeRecentlyUsed(ranked.map((item) => item.entry));
     return all ? matches : matches.slice(0, settings.maxSuggestions);
   }
 
@@ -538,7 +560,7 @@
     const context = currentContext;
     const chosen = results[index].emoji;
     hidePanel();
-    replaceContext(context, chosen);
+    if (replaceContext(context, chosen)) rememberEmoji(chosen);
   }
 
   function handleInput(event) {
@@ -552,7 +574,7 @@
     }
 
     if (context.completedEmoji) {
-      replaceContext(context, context.completedEmoji);
+      if (replaceContext(context, context.completedEmoji)) rememberEmoji(context.completedEmoji);
       hidePanel();
       return;
     }
@@ -686,14 +708,21 @@
   });
 
   if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
-    chrome.storage.local.get(DEFAULTS).then((stored) => {
+    chrome.storage.local.get({ ...DEFAULTS, recentEmojis: [] }).then((stored) => {
       settings = { ...DEFAULTS, ...stored };
+      recentEmojis = Array.isArray(stored.recentEmojis)
+        ? stored.recentEmojis.filter((emoji) => typeof emoji === "string")
+        : [];
       if (!settings.enabled) hidePanel();
     }).catch(() => {});
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== "local") return;
       for (const [key, change] of Object.entries(changes)) {
-        if (key in settings) settings[key] = change.newValue;
+        if (key === "recentEmojis") {
+          recentEmojis = Array.isArray(change.newValue) ? change.newValue : [];
+        } else if (key in settings) {
+          settings[key] = change.newValue;
+        }
       }
       if (!settings.enabled) hidePanel();
     });
