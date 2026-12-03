@@ -578,6 +578,12 @@
       // chat composer (or other global keyboard handlers) process them.
       event.stopPropagation();
 
+      if (event.key === "Tab") {
+        event.preventDefault();
+        pickerSearch.focus({ preventScroll: true });
+        return;
+      }
+
       const focusIsInPicker = shadow.activeElement === pickerSearch;
       if (!focusIsInPicker && !event.composedPath().includes(host)) {
         if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
