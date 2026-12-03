@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "GafiEmoji",
   "short_name": "GafiEmoji",
-  "version": "1.1.0",
-  "description": "Pesquisa e converte mais de 1.900 emojis por nome, sinónimos e palavras em português e inglês.",
+  "version": "1.2.0",
+  "description": "Find and convert 1,900+ emojis using English names, shortcodes and keywords.",
   "permissions": [
     "storage"
   ],
