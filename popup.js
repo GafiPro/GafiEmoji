@@ -12,7 +12,7 @@ function setToggle(button, value) {
 function updateUI(settings) {
   setToggle(enabledToggle, settings.enabled);
   setToggle(autoToggle, settings.autoConvert);
-  statusText.textContent = settings.enabled ? "GafiEmoji está ativo" : "GafiEmoji está pausado";
+  statusText.textContent = settings.enabled ? "GafiEmoji is active" : "GafiEmoji is paused";
   document.querySelector(".status-dot").style.background = settings.enabled ? "#53d69a" : "#8a8f9e";
 }
 
@@ -31,7 +31,7 @@ async function changeSetting(key, button) {
     await chrome.storage.local.set({ [key]: nextValue });
     updateUI({ ...DEFAULTS, ...current, [key]: nextValue });
   } catch (error) {
-    statusText.textContent = "Não foi possível guardar a definição";
+    statusText.textContent = "Could not save this setting";
     console.error("GafiEmoji settings:", error);
   } finally {
     button.disabled = false;
@@ -42,6 +42,6 @@ enabledToggle.addEventListener("click", () => changeSetting("enabled", enabledTo
 autoToggle.addEventListener("click", () => changeSetting("autoConvert", autoToggle));
 
 loadSettings().catch((error) => {
-  statusText.textContent = "Erro ao carregar definições";
+  statusText.textContent = "Could not load settings";
   console.error("GafiEmoji startup:", error);
 });
