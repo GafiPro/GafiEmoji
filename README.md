@@ -1,18 +1,18 @@
 # GafiEmoji
 
-**Emojis at your fingertips.** GafiEmoji is a Chrome and Edge extension that suggests emojis as you type shortcodes such as `:sob:` and inserts them directly into text fields.
+**Emojis at your fingertips.** GafiEmoji is a Chrome and Edge extension that suggests emojis as you type and includes a full, searchable emoji picker.
 
 ## Features
 
-- Instant emoji suggestions when you type `: ` followed by a search term.
+- Type `:` and press **Tab** to open the full emoji picker, similar to the WhatsApp emoji selector.
+- Browse all 1,919 Unicode emoji entries in a scrollable grid.
+- Search the full catalogue by English name, shortcode or related keyword.
+- Browse by category: Smileys, People, Animals, Food & Drink, Activities, Travel, Objects, Symbols, Flags and Skin tones.
 - Automatic conversion of recognized shortcodes, for example `:sob:` → 😭.
-- 1,919 Unicode emoji entries, including sequences and skin-tone modifiers.
-- English-only names, shortcodes and search keywords.
-- More than 16,523 searchable aliases across the catalogue.
-- Search by emoji name, shortcode or related keyword.
+- More than 16,500 searchable English aliases across the catalogue.
 - Multi-word searches such as `:red heart:`.
-- Accent-free English search normalization.
-- Navigate suggestions with the arrow keys and select with Enter or a click.
+- Navigate the picker with the arrow keys and press Enter to insert the selected emoji.
+- Click any emoji to insert it at the original text cursor.
 - Works in standard text inputs, textareas and many contenteditable editors.
 - Local processing: text is never sent to an external server.
 
@@ -23,15 +23,17 @@
 3. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
 4. Enable **Developer mode**.
 5. Select **Load unpacked** and choose the extracted GafiEmoji folder.
-6. Open a regular webpage and try `:sob:`, `:heart:` or `:red heart:`.
+6. Open a regular webpage and try `:sob:` or open the picker using `:` followed by **Tab**.
 
 ## Usage
 
-- Type `:` followed by a search term in a text field.
-- Continue typing to filter the suggestions, for example `:smil`.
-- Use **↑ / ↓** to navigate the results.
-- Press **Enter** or click a suggestion to insert it.
-- Press **Esc** to close the suggestions.
+- Type `:` in a text field to show quick suggestions.
+- Press **Tab** immediately after `:` to open the full emoji picker.
+- Type into the search box to filter all emojis by name or keyword.
+- Select a category to browse a specific emoji group.
+- Use **↑ / ↓ / ← / →** to navigate the grid.
+- Press **Enter** or click an emoji to insert it.
+- Press **Esc** to close the picker.
 - With automatic conversion enabled, a recognized shortcode is replaced as soon as you type its closing colon, for example `:sob:`.
 
 The extension popup lets you enable or disable suggestions and automatic conversion.
