@@ -11,6 +11,10 @@
   let results = [];
   let selectedIndex = 0;
   let panelOpen = false;
+  let pickerMode = false;
+  let pickerQuery = "";
+  let pickerCategory = "All";
+  let pickerColumns = 8;
 
   const inputTypes = new Set(["text", "search", "url", "tel"]);
   const isInput = (node) => node instanceof HTMLInputElement;
@@ -48,7 +52,7 @@
       .replace(/\p{M}/gu, "")
       .toLowerCase()
       .trim()
-      .replace(/[\\s-]+/g, "_")
+      .replace(/[\s-]+/g, "_")
       .replace(/[^a-z0-9_+]/g, "")
       .replace(/_+/g, "_")
       .replace(/^_+|_+$/g, "");
@@ -131,7 +135,7 @@
     const complete = /:([\p{L}\p{N}_+ -]{1,48}):$/u.exec(before);
     if (complete) {
       const alias = normalizeAlias(complete[1]);
-      const match = DATA.find((entry) => entry.aliases.includes(alias));
+      const match = findEmojiForAlias(alias);
       if (settings.autoConvert && match) {
         return {
           editor,
@@ -210,32 +214,43 @@
     return false;
   }
 
-  function rankResults(query) {
+  function rankResults(query, options = {}) {
     const normal = normalizeAlias(query);
+    const all = options.all === true;
+    const category = options.category || "All";
+    const source = category === "All"
+      ? DATA
+      : DATA.filter((entry) => entry.category === category);
+
     if (!normal) {
+      if (all) return source;
       const popular = [
         "sob", "joy", "skull", "fire", "heart", "heart_eyes",
         "thumbsup", "laugh", "thinking", "cry", "rocket", "eyes"
       ];
       return popular
-        .map((alias) => DATA.find((entry) => entry.aliases.includes(alias)))
+        .map((alias) => findEmojiForAlias(alias))
         .filter(Boolean)
         .filter((entry, index, list) => list.indexOf(entry) === index)
         .slice(0, settings.maxSuggestions);
     }
 
-    return DATA.map((entry) => {
+    const terms = normal.split("_").filter(Boolean);
+    const ranked = source.map((entry) => {
+      const searchable = [entry.label, ...entry.aliases].map(normalizeAlias).join("_");
       const primaryExact = entry.aliases[0] === normal;
       const exact = entry.aliases.includes(normal);
       const starts = entry.aliases.some((alias) => alias.startsWith(normal));
       const contains = entry.aliases.some((alias) => alias.includes(normal));
+      const allTermsMatch = terms.every((term) => searchable.includes(term));
       const label = normalizeAlias(entry.label).includes(normal);
-      return { entry, score: primaryExact ? 0 : exact ? 1 : starts ? 2 : contains ? 3 : label ? 4 : 99 };
-    })
-      .filter((item) => item.score < 99)
-      .sort((a, b) => a.score - b.score)
-      .slice(0, settings.maxSuggestions)
-      .map((item) => item.entry);
+      const score = primaryExact ? 0 : exact ? 1 : starts ? 2 : contains ? 3 : label ? 4 : allTermsMatch ? 5 : 99;
+      return { entry, score };
+    }).filter((item) => item.score < 99)
+      .sort((a, b) => a.score - b.score);
+
+    const matches = ranked.map((item) => item.entry);
+    return all ? matches : matches.slice(0, settings.maxSuggestions);
   }
 
   const host = document.createElement("div");
@@ -261,15 +276,51 @@
     '.enter { color: #81899a; font-size: 10px; }',
     '.empty { color: #a4a9b5; padding: 16px 10px; text-align: center; }',
     '.bottom { padding: 7px 11px; border-top: 1px solid rgba(255,255,255,.08); color: #8d94a4; font-size: 10px; }',
+    '.panel.picker { width: 380px; max-width: min(380px, calc(100vw - 16px)); max-height: min(490px, calc(100vh - 16px)); }',
+    '.picker-view { display: none; }',
+    '.panel.picker .suggestions-view { display: none; }',
+    '.panel.picker .picker-view { display: block; }',
+    '.picker-heading { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 7px; color: #f5f6fa; font-size: 13px; }',
+    '.picker-count { color: #969dad; font-size: 10px; font-weight: 500; }',
+    '.picker-search { display: block; width: calc(100% - 20px); margin: 0 10px 9px; padding: 9px 11px; border: 1px solid rgba(255,255,255,.12); border-radius: 9px; outline: none; color: #f5f6fa; background: #22252e; font: 12px Inter, ui-sans-serif, system-ui, sans-serif; }',
+    '.picker-search:focus { border-color: #8174ff; box-shadow: 0 0 0 2px rgba(129,116,255,.14); }',
+    '.category-bar { display: flex; gap: 5px; padding: 0 10px 9px; overflow-x: auto; scrollbar-width: thin; }',
+    '.category-button { flex: 0 0 auto; padding: 5px 8px; border: 1px solid rgba(255,255,255,.08); border-radius: 7px; color: #aeb3c0; background: #20232b; font: 10px Inter, ui-sans-serif, system-ui, sans-serif; cursor: pointer; }',
+    '.category-button.active { color: #fff; border-color: rgba(139,124,255,.42); background: rgba(127,111,255,.22); }',
+    '.picker-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; max-height: 310px; padding: 4px 9px 10px; overflow: auto; overscroll-behavior: contain; }',
+    '.emoji-tile { display: grid; place-items: center; min-width: 0; aspect-ratio: 1; border: 1px solid transparent; border-radius: 8px; color: #fff; background: transparent; font: 23px/1 Inter, sans-serif; cursor: pointer; }',
+    '.emoji-tile:hover, .emoji-tile.selected { border-color: rgba(139,124,255,.34); background: rgba(130,123,255,.2); }',
+    '.emoji-tile:focus-visible { outline: 2px solid #a69cff; outline-offset: -2px; }',
+    '.picker-view .empty { grid-column: 1 / -1; }',
+    '@media (max-width: 420px) { .panel.picker { width: calc(100vw - 16px); } .picker-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } }',
     '@media (prefers-reduced-motion: no-preference) { .panel { animation: pop .09s ease-out; } @keyframes pop { from { opacity: .75; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } } }',
     '</style>',
-    '<div class="panel" role="listbox" aria-label="Emoji suggestions">',
-    '<div class="top"><div class="brand"><span class="mark">G</span><span>GafiEmoji</span></div><span class="hint">↑ ↓ navegar · ↵ inserir</span></div>',
-    '<div class="list"></div><div class="bottom">Type to search · Esc to close</div></div>'
+    '<div class="panel" aria-label="GafiEmoji">',
+    '<div class="top"><div class="brand"><span class="mark">G</span><span>GafiEmoji</span></div><span class="hint">↑ ↓ navigate · ↵ select · Tab for all</span></div>',
+    '<div class="suggestions-view"><div class="list" role="listbox" aria-label="Emoji suggestions"></div></div>',
+    '<div class="picker-view">',
+    '<div class="picker-heading"><strong>Choose an emoji</strong><span class="picker-count"></span></div>',
+    '<input class="picker-search" type="search" placeholder="Search all emojis..." aria-label="Search all emojis" autocomplete="off" spellcheck="false">',
+    '<div class="category-bar" aria-label="Emoji categories"></div>',
+    '<div class="picker-grid" role="listbox" aria-label="All emojis"></div>',
+    '</div>',
+    '<div class="bottom">Type : then press Tab to browse · Esc to close</div></div>'
   ].join("");
 
   const panel = shadow.querySelector(".panel");
   const list = shadow.querySelector(".list");
+  const pickerView = shadow.querySelector(".picker-view");
+  const pickerSearch = shadow.querySelector(".picker-search");
+  const pickerGrid = shadow.querySelector(".picker-grid");
+  const pickerCount = shadow.querySelector(".picker-count");
+  const categoryBar = shadow.querySelector(".category-bar");
+  const CATEGORY_ORDER = [
+    "All", "Smileys", "People", "Animals", "Food & Drink",
+    "Activities", "Travel", "Objects", "Symbols", "Flags", "Skin tones"
+  ];
+  const AVAILABLE_CATEGORIES = CATEGORY_ORDER.filter((category) =>
+    category === "All" || DATA.some((entry) => entry.category === category)
+  );
   document.documentElement.appendChild(host);
 
   function caretRectangle(context) {
@@ -318,9 +369,9 @@
 
   function placePanel(context) {
     const rect = caretRectangle(context);
-    const width = Math.min(292, window.innerWidth - 16);
+    const width = Math.min(pickerMode ? 380 : 292, window.innerWidth - 16);
     const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
-    const estimatedHeight = Math.min(340, 92 + results.length * 48);
+    const estimatedHeight = pickerMode ? Math.min(490, window.innerHeight - 16) : Math.min(340, 92 + results.length * 48);
     let top = rect.bottom + 7;
     if (top + estimatedHeight > window.innerHeight - 8 && rect.top - estimatedHeight - 7 > 8) {
       top = rect.top - estimatedHeight - 7;
@@ -382,6 +433,9 @@
 
   function openPanel(context) {
     currentContext = context;
+    pickerMode = false;
+    pickerQuery = "";
+    panel.classList.remove("picker");
     results = rankResults(context.query);
     selectedIndex = 0;
     render();
@@ -390,9 +444,77 @@
     placePanel(context);
   }
 
+  function renderCategories() {
+    categoryBar.replaceChildren();
+    for (const category of AVAILABLE_CATEGORIES) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "category-button" + (category === pickerCategory ? " active" : "");
+      button.textContent = category;
+      button.addEventListener("pointerdown", (event) => event.preventDefault());
+      button.addEventListener("click", () => {
+        pickerCategory = category;
+        selectedIndex = 0;
+        results = rankResults(pickerQuery, { all: true, category: pickerCategory });
+        renderCategories();
+        renderPicker();
+        pickerSearch.focus();
+      });
+      categoryBar.appendChild(button);
+    }
+  }
+
+  function renderPicker() {
+    pickerGrid.replaceChildren();
+    pickerCount.textContent = results.length.toLocaleString() + " emojis";
+    if (!results.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "No emojis found.";
+      pickerGrid.appendChild(empty);
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    results.forEach((entry, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "emoji-tile" + (index === selectedIndex ? " selected" : "");
+      button.textContent = entry.emoji;
+      button.title = entry.label + " · :" + entry.aliases[0] + ":";
+      button.setAttribute("role", "option");
+      button.setAttribute("aria-label", entry.label + ", :" + entry.aliases[0] + ":");
+      button.setAttribute("aria-selected", index === selectedIndex ? "true" : "false");
+      button.addEventListener("pointerdown", (event) => event.preventDefault());
+      button.addEventListener("click", () => choose(index));
+      fragment.appendChild(button);
+    });
+    pickerGrid.appendChild(fragment);
+
+    const selected = pickerGrid.children[selectedIndex];
+    if (selected) selected.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function openPicker(context) {
+    currentContext = context;
+    pickerMode = true;
+    pickerQuery = "";
+    pickerCategory = "All";
+    selectedIndex = 0;
+    panel.classList.add("picker", "visible");
+    panelOpen = true;
+    pickerSearch.value = "";
+    results = rankResults("", { all: true, category: pickerCategory });
+    renderCategories();
+    renderPicker();
+    placePanel(context);
+    pickerSearch.focus();
+  }
+
   function hidePanel() {
-    panel.classList.remove("visible");
+    panel.classList.remove("visible", "picker");
     panelOpen = false;
+    pickerMode = false;
     currentContext = null;
     results = [];
   }
@@ -424,7 +546,45 @@
   }
 
   function handleKeydown(event) {
+    if (event.key === "Tab" && !pickerMode && settings.enabled) {
+      const editor = findEditor(event.target);
+      const context = editor ? getContext(editor) : null;
+      if (context && !context.completedEmoji && context.query === "") {
+        event.preventDefault();
+        openPicker(context);
+        return;
+      }
+    }
+
     if (!panelOpen || !currentContext) return;
+
+    if (pickerMode) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        hidePanel();
+      } else if (event.key === "ArrowDown" && results.length) {
+        event.preventDefault();
+        selectedIndex = Math.min(results.length - 1, selectedIndex + pickerColumns);
+        renderPicker();
+      } else if (event.key === "ArrowUp" && results.length) {
+        event.preventDefault();
+        selectedIndex = Math.max(0, selectedIndex - pickerColumns);
+        renderPicker();
+      } else if (event.key === "ArrowRight" && results.length) {
+        event.preventDefault();
+        selectedIndex = Math.min(results.length - 1, selectedIndex + 1);
+        renderPicker();
+      } else if (event.key === "ArrowLeft" && results.length) {
+        event.preventDefault();
+        selectedIndex = Math.max(0, selectedIndex - 1);
+        renderPicker();
+      } else if (event.key === "Enter" && results.length) {
+        event.preventDefault();
+        choose(selectedIndex);
+      }
+      return;
+    }
+
     if (event.key === "ArrowDown" && results.length) {
       event.preventDefault();
       selectedIndex = (selectedIndex + 1) % results.length;
@@ -443,6 +603,14 @@
       hidePanel();
     }
   }
+
+  pickerSearch.addEventListener("input", () => {
+    if (!pickerMode) return;
+    pickerQuery = pickerSearch.value;
+    selectedIndex = 0;
+    results = rankResults(pickerQuery, { all: true, category: pickerCategory });
+    renderPicker();
+  });
 
   document.addEventListener("input", handleInput, true);
   document.addEventListener("keydown", handleKeydown, true);
