@@ -6,7 +6,9 @@
 
 - Sugestões instantâneas ao escrever `:` e começar um shortcode.
 - Conversão automática de códigos reconhecidos, por exemplo `:sob:` → 😭.
-- Pesquisa por nome, sinónimos e shortcode.
+- Catálogo com 1.919 emojis Unicode, incluindo sequências e modificadores de tom de pele.
+- Mais de 15.000 palavras-chave e aliases em inglês, com sinónimos portugueses para emojis comuns.
+- Pesquisa sem acentos e com nomes compostos: `:coracao:`, `:red heart:` ou `:heart_eyes:`.
 - Navegação pelas sugestões com as setas, Enter ou clique.
 - Funciona em campos de texto, áreas de texto e na maioria dos editores `contenteditable`.
 - Atalhos e preferências configuráveis no popup.
@@ -36,6 +38,10 @@ O popup da extensão permite ativar/desativar as sugestões e a conversão autom
 O GafiEmoji é injectado em páginas HTTP e HTTPS e funciona nos campos de texto HTML mais comuns, incluindo muitos editores ricos. A compatibilidade depende de cada site: editores com estruturas muito personalizadas, Shadow DOM fechado ou teclados próprios podem limitar a deteção ou a inserção.
 
 Como qualquer extensão de navegador, não funciona em páginas internas protegidas do browser (por exemplo `chrome://`), na Chrome Web Store, nem em aplicações nativas fora do navegador. A extensão não consegue escrever em todas as aplicações do computador.
+
+## Catálogo de emojis e atribuição
+
+O catálogo combina palavras-chave do [emojilib](https://github.com/muan/emojilib) e nomes/shortcodes do [iamcal/emoji-data](https://github.com/iamcal/emoji-data). Ambos são distribuídos sob licença MIT; os avisos e textos integrais das licenças estão em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). O GafiEmoji acrescenta sinónimos em português e mantém o processamento local.
 
 ## Privacidade
 
