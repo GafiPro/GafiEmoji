@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GafiEmoji</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand-mark" aria-hidden="true">G</div>
+      <div class="brand-copy">
+        <h1>GafiEmoji</h1>
+        <p>Escreve menos. Expressa mais.</p>
+      </div>
+      <span class="version">v1.0</span>
+    </header>
+
+    <section class="intro">
+      <div class="intro-emoji" aria-hidden="true">😭 ✨</div>
+      <div>
+        <h2>Os teus emojis, em todo o lado.</h2>
+        <p>Escreve <code>:sob:</code> e deixa o GafiEmoji tratar do resto.</p>
+      </div>
+    </section>
+
+    <section class="settings" aria-label="Definições">
+      <div class="setting-row">
+        <div class="setting-copy">
+          <h3>Sugestões de emojis</h3>
+          <p>Mostrar sugestões quando escreves <code>:</code>.</p>
+        </div>
+        <button class="toggle" id="enabledToggle" type="button" role="switch" aria-checked="true" aria-label="Ativar sugestões">
+          <span></span>
+        </button>
+      </div>
+      <div class="separator"></div>
+      <div class="setting-row">
+        <div class="setting-copy">
+          <h3>Conversão automática</h3>
+          <p>Converter shortcodes reconhecidos, como <code>:sob:</code>.</p>
+        </div>
+        <button class="toggle" id="autoToggle" type="button" role="switch" aria-checked="true" aria-label="Ativar conversão automática">
+          <span></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="howto">
+      <h3>Como utilizar</h3>
+      <div class="step"><span class="step-number">1</span><span>Escreve <code>:smi</code> num campo de texto.</span></div>
+      <div class="step"><span class="step-number">2</span><span>Escolhe uma sugestão com <kbd>↑</kbd> <kbd>↓</kbd> ou com o rato.</span></div>
+      <div class="step"><span class="step-number">3</span><span>Carrega em <kbd>Enter</kbd> para inserir.</span></div>
+    </section>
+
+    <footer class="footer">
+      <span><span class="status-dot"></span><span id="statusText">A verificar estado...</span></span>
+      <span>Privado por definição · Sem ligações externas</span>
+    </footer>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
