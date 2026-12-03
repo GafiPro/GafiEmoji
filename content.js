@@ -42,6 +42,18 @@
     return isInput(editor) || isTextarea(editor);
   }
 
+  function normalizeAlias(value) {
+    return String(value || "")
+      .normalize("NFD")
+      .replace(/\\p{M}/gu, "")
+      .toLowerCase()
+      .trim()
+      .replace(/[\\s-]+/g, "_")
+      .replace(/[^a-z0-9_+]/g, "")
+      .replace(/_+/g, "_")
+      .replace(/^_+|_+$/g, "");
+  }
+
   function findTextCaret(editor) {
     const selection = window.getSelection();
     if (!selection || !selection.rangeCount || !selection.isCollapsed) return null;
@@ -79,10 +91,10 @@
       }
       if (caret == null) return null;
       const before = editor.value.slice(0, caret);
-      const complete = /:([a-z0-9_+-]{1,40}):$/i.exec(before);
+      const complete = /:([\\p{L}\\p{N}_+ -]{1,48}):$/u.exec(before);
 
       if (complete) {
-        const alias = complete[1].toLowerCase();
+        const alias = normalizeAlias(complete[1]);
         const match = DATA.find((entry) => entry.aliases.includes(alias));
         if (settings.autoConvert && match) {
           return {
@@ -96,21 +108,21 @@
         }
       }
 
-      const token = /:([a-z0-9_+-]{0,40})$/i.exec(before);
+      const token = /:([\\p{L}\\p{N}_+ -]{0,48})$/u.exec(before);
       if (!token) return null;
       return {
         editor,
         kind: "field",
         start: caret - token[0].length,
         end: caret,
-        query: token[1].toLowerCase()
+        query: normalizeAlias(token[1])
       };
     }
 
     const caret = findTextCaret(editor);
     if (!caret) return null;
     const before = caret.node.textContent.slice(0, caret.offset);
-    const complete = /:([a-z0-9_+-]{1,40}):$/i.exec(before);
+    const complete = /:([\\p{L}\\p{N}_+ -]{1,48}):$/u.exec(before);
     if (complete) {
       const alias = complete[1].toLowerCase();
       const match = DATA.find((entry) => entry.aliases.includes(alias));
@@ -126,7 +138,7 @@
       }
     }
 
-    const token = /:([a-z0-9_+-]{0,40})$/i.exec(before);
+    const token = /:([\\p{L}\\p{N}_+ -]{0,48})$/u.exec(before);
     if (!token) return null;
     return {
       editor,
@@ -193,7 +205,7 @@
   }
 
   function rankResults(query) {
-    const normal = query.toLowerCase();
+    const normal = normalizeAlias(query);
     if (!normal) {
       const popular = [
         "sob", "joy", "skull", "fire", "heart", "heart_eyes",
@@ -207,11 +219,12 @@
     }
 
     return DATA.map((entry) => {
-      const exact = entry.aliases.some((alias) => alias === normal);
+      const primaryExact = entry.aliases[0] === normal;
+      const exact = entry.aliases.includes(normal);
       const starts = entry.aliases.some((alias) => alias.startsWith(normal));
       const contains = entry.aliases.some((alias) => alias.includes(normal));
-      const label = entry.label.toLowerCase().includes(normal);
-      return { entry, score: exact ? 0 : starts ? 1 : contains ? 2 : label ? 3 : 99 };
+      const label = normalizeAlias(entry.label).includes(normal);
+      return { entry, score: primaryExact ? 0 : exact ? 1 : starts ? 2 : contains ? 3 : label ? 4 : 99 };
     })
       .filter((item) => item.score < 99)
       .sort((a, b) => a.score - b.score)
@@ -312,9 +325,10 @@
   }
 
   function preferredAlias(entry, query) {
-    if (!query) return entry.aliases[0];
-    return entry.aliases.find((alias) => alias.startsWith(query)) ||
-      entry.aliases.find((alias) => alias.includes(query)) || entry.aliases[0];
+    const normal = normalizeAlias(query);
+    if (!normal) return entry.aliases[0];
+    return entry.aliases.find((alias) => alias.startsWith(normal)) ||
+      entry.aliases.find((alias) => alias.includes(normal)) || entry.aliases[0];
   }
 
   function render() {
