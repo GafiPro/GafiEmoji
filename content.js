@@ -12,7 +12,7 @@
   let selectedIndex = 0;
   let panelOpen = false;
 
-  const inputTypes = new Set(["text", "search", "email", "url", "tel"]);
+  const inputTypes = new Set(["text", "search", "url", "tel"]);
   const isInput = (node) => node instanceof HTMLInputElement;
   const isTextarea = (node) => node instanceof HTMLTextAreaElement;
 
@@ -56,6 +56,9 @@
     if (node.nodeType === Node.ELEMENT_NODE) {
       const child = node.childNodes[Math.max(0, offset - 1)];
       if (child) {
+        if (child.nodeType === Node.TEXT_NODE) {
+          return { node: child, offset: child.textContent.length };
+        }
         const walker = document.createTreeWalker(child, NodeFilter.SHOW_TEXT);
         let last = null;
         let next;
@@ -415,6 +418,8 @@
       choose(selectedIndex);
     } else if (event.key === "Escape") {
       event.preventDefault();
+      hidePanel();
+    } else if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
       hidePanel();
     }
   }
