@@ -7,6 +7,11 @@ Run these checks after loading the folder through the browser's extension develo
 - [ ] Continue with `:sob` and confirm the list filters to crying-related emoji.
 - [ ] Type `:sob:` and confirm it becomes 😭 when automatic conversion is enabled.
 - [ ] Type `:fire:` and confirm it becomes 🔥.
+- [ ] Type `:coracao:` and confirm a heart is suggested.
+- [ ] Type `:red heart:` and confirm the red heart is suggested.
+- [ ] Type `:sorriso:` and confirm smile emojis are suggested.
+- [ ] Search for a word such as `:trombone:` and confirm 🎺 is suggested.
+- [ ] Search for `:skin tone:` and confirm skin-tone entries are available.
 - [ ] Use Arrow Up / Arrow Down and Enter to choose an item.
 - [ ] Click a suggestion and confirm the shortcode is replaced at the caret.
 - [ ] Type text before and after the shortcode and confirm it is preserved.
