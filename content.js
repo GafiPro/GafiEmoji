@@ -263,9 +263,9 @@
     '.bottom { padding: 7px 11px; border-top: 1px solid rgba(255,255,255,.08); color: #8d94a4; font-size: 10px; }',
     '@media (prefers-reduced-motion: no-preference) { .panel { animation: pop .09s ease-out; } @keyframes pop { from { opacity: .75; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } } }',
     '</style>',
-    '<div class="panel" role="listbox" aria-label="Sugestões de emojis">',
+    '<div class="panel" role="listbox" aria-label="Emoji suggestions">',
     '<div class="top"><div class="brand"><span class="mark">G</span><span>GafiEmoji</span></div><span class="hint">↑ ↓ navegar · ↵ inserir</span></div>',
-    '<div class="list"></div><div class="bottom">Escreve para pesquisar · Esc para fechar</div></div>'
+    '<div class="list"></div><div class="bottom">Type to search · Esc to close</div></div>'
   ].join("");
 
   const panel = shadow.querySelector(".panel");
@@ -342,7 +342,7 @@
     if (!results.length) {
       const empty = document.createElement("div");
       empty.className = "empty";
-      empty.textContent = "Não foram encontrados emojis.";
+      empty.textContent = "No emojis found.";
       list.appendChild(empty);
       return;
     }
