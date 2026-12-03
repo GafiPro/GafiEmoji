@@ -255,7 +255,7 @@
 
   const host = document.createElement("div");
   host.id = "gafi-emoji-host";
-  host.style.cssText = "all: initial; position: fixed; z-index: 2147483647; inset: 0 auto auto 0; pointer-events: none;";
+  host.style.cssText = "all: initial; position: fixed; z-index: 2147483647; inset: 0 auto auto 0; pointer-events: auto;";
   const shadow = host.attachShadow({ mode: "closed" });
   shadow.innerHTML = [
     '<style>',
@@ -282,7 +282,7 @@
     '.panel.picker .picker-view { display: block; }',
     '.picker-heading { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 7px; color: #f5f6fa; font-size: 13px; }',
     '.picker-count { color: #969dad; font-size: 10px; font-weight: 500; }',
-    '.picker-search { display: block; width: calc(100% - 20px); margin: 0 10px 9px; padding: 9px 11px; border: 1px solid rgba(255,255,255,.12); border-radius: 9px; outline: none; color: #f5f6fa; background: #22252e; font: 12px Inter, ui-sans-serif, system-ui, sans-serif; }',
+    '.picker-search { display: block; width: calc(100% - 20px); margin: 0 10px 9px; padding: 9px 11px; border: 1px solid rgba(255,255,255,.12); border-radius: 9px; outline: none; color: #f5f6fa; background: #22252e; font: 12px Inter, ui-sans-serif, system-ui, sans-serif; pointer-events: auto; user-select: text; -webkit-user-select: text; cursor: text; }',
     '.picker-search:focus { border-color: #8174ff; box-shadow: 0 0 0 2px rgba(129,116,255,.14); }',
     '.category-bar { display: flex; gap: 5px; padding: 0 10px 9px; overflow-x: auto; scrollbar-width: thin; }',
     '.category-button { flex: 0 0 auto; padding: 5px 8px; border: 1px solid rgba(255,255,255,.08); border-radius: 7px; color: #aeb3c0; background: #20232b; font: 10px Inter, ui-sans-serif, system-ui, sans-serif; cursor: pointer; }',
@@ -509,7 +509,20 @@
     renderCategories();
     renderPicker();
     placePanel(context);
-    pickerSearch.focus();
+    pickerSearch.focus({ preventScroll: true });
+    pickerSearch.select();
+  }
+
+  function updatePickerSearch(value, caretAtEnd = true) {
+    pickerSearch.value = value;
+    pickerQuery = value;
+    selectedIndex = 0;
+    results = rankResults(pickerQuery, { all: true, category: pickerCategory });
+    renderPicker();
+    if (caretAtEnd) {
+      const end = pickerSearch.value.length;
+      pickerSearch.setSelectionRange(end, end);
+    }
   }
 
   function hidePanel() {
@@ -552,6 +565,7 @@
       const context = editor ? getContext(editor) : null;
       if (context && !context.completedEmoji && context.query === "") {
         event.preventDefault();
+        event.stopPropagation();
         openPicker(context);
         return;
       }
@@ -560,6 +574,32 @@
     if (!panelOpen || !currentContext) return;
 
     if (pickerMode) {
+      // Keep keystrokes inside the picker instead of letting the host page's
+      // chat composer (or other global keyboard handlers) process them.
+      event.stopPropagation();
+
+      const focusIsInPicker = shadow.activeElement === pickerSearch;
+      if (!focusIsInPicker && !event.composedPath().includes(host)) {
+        if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+          event.preventDefault();
+          pickerSearch.focus({ preventScroll: true });
+          updatePickerSearch(pickerSearch.value + event.key);
+          return;
+        }
+        if (event.key === "Backspace") {
+          event.preventDefault();
+          pickerSearch.focus({ preventScroll: true });
+          updatePickerSearch(pickerSearch.value.slice(0, -1));
+          return;
+        }
+        if (event.key === " " && !event.ctrlKey && !event.metaKey && !event.altKey) {
+          event.preventDefault();
+          pickerSearch.focus({ preventScroll: true });
+          updatePickerSearch(pickerSearch.value + " ");
+          return;
+        }
+      }
+
       if (event.key === "Escape") {
         event.preventDefault();
         hidePanel();
@@ -607,17 +647,24 @@
 
   pickerSearch.addEventListener("input", () => {
     if (!pickerMode) return;
-    pickerQuery = pickerSearch.value;
-    selectedIndex = 0;
-    results = rankResults(pickerQuery, { all: true, category: pickerCategory });
-    renderPicker();
+    updatePickerSearch(pickerSearch.value, false);
+  });
+  pickerSearch.addEventListener("pointerdown", (event) => {
+    event.stopPropagation();
+    pickerSearch.focus({ preventScroll: true });
+  });
+  pickerSearch.addEventListener("keydown", (event) => {
+    event.stopPropagation();
   });
 
   document.addEventListener("input", handleInput, true);
-  document.addEventListener("keydown", handleKeydown, true);
+  // Window capture runs before the host page's document-level keyboard handlers.
+  window.addEventListener("keydown", handleKeydown, true);
   document.addEventListener("pointerdown", (event) => {
     const path = event.composedPath();
-    if (!path.includes(host) && !(currentContext && path.includes(currentContext.editor))) hidePanel();
+    const clickedPicker = event.target === host || path.includes(host);
+    const clickedEditor = currentContext && (path.includes(currentContext.editor) || event.target === currentContext.editor);
+    if (!clickedPicker && !clickedEditor) hidePanel();
   }, true);
 
   window.addEventListener("scroll", () => {
