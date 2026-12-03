@@ -7,6 +7,10 @@ Run these checks after loading the folder through the browser's extension develo
 - [ ] Press **Tab** immediately after `:` and confirm the full emoji picker opens.
 - [ ] Confirm the picker shows the complete emoji catalogue, not only the quick suggestions.
 - [ ] Search for `trombone` and confirm 🎺 is suggested.
+- [ ] Select an emoji, search for a keyword that matches it and confirm it moves to the top.
+- [ ] Use a different matching emoji and confirm the most recently used one appears first.
+- [ ] Reload the page and confirm the recent-use order is preserved.
+- [ ] Confirm results with no recent matches keep their normal relevance order.
 - [ ] Search for `red heart` and confirm ❤️ is suggested.
 - [ ] Click the picker search field and type; confirm text stays in the picker instead of the host webpage.
 - [ ] After opening the picker with `:` then Tab, type immediately and confirm the search field receives the keys.
