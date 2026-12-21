@@ -4,6 +4,9 @@ Run these checks after loading the folder through the browser's extension develo
 
 ## Quick suggestions and full picker
 - [ ] In a normal text input, type `:` and confirm quick suggestions open.
+- [ ] After typing only `:`, press **Space** and confirm suggestions close while the space is inserted normally.
+- [ ] After typing only `:`, press **Enter** and confirm suggestions close without inserting an emoji.
+- [ ] Type `:fire` and press **Enter**; confirm the selected emoji is still inserted.
 - [ ] Press **Tab** immediately after `:` and confirm the full emoji picker opens.
 - [ ] Confirm the picker shows the complete emoji catalogue, not only the quick suggestions.
 - [ ] Search for `trombone` and confirm 🎺 is suggested.
