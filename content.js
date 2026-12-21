@@ -142,6 +142,8 @@
 
       const token = /:([\p{L}\p{N}_+ -]{0,48})$/u.exec(before);
       if (!token) return null;
+      // Ignore a whitespace-only alias after a bare colon.
+      if (token[1] && !token[1].trim()) return null;
       return {
         editor,
         kind: "field",
@@ -172,6 +174,8 @@
 
     const token = /:([\p{L}\p{N}_+ -]{0,48})$/u.exec(before);
     if (!token) return null;
+    // Ignore a whitespace-only alias after a bare colon.
+    if (token[1] && !token[1].trim()) return null;
     return {
       editor,
       kind: "editable",
@@ -651,6 +655,12 @@
         event.preventDefault();
         choose(selectedIndex);
       }
+      return;
+    }
+
+    // With only ":", Space and Enter dismiss suggestions without consuming the key.
+    if (currentContext.query === "" && (event.key === " " || event.key === "Enter")) {
+      hidePanel();
       return;
     }
 
