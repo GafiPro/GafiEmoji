@@ -30,6 +30,7 @@
 ## Usage
 
 - Type `:` in a text field to show quick suggestions.
+- With only `:` entered, press **Space** or **Enter** to close suggestions and continue typing normally.
 - Press **Tab** immediately after `:` to open the full emoji picker.
 - Type into the search box to filter all emojis by name or keyword.
 - Select a category to browse a specific emoji group.
